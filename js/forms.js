@@ -34,6 +34,8 @@ export const FORMS={
   load:r=>({title:r.title,...r.data}),save:(v,o)=>({title:v.title,data:{...(o?.data||{}),level:Math.max(0,Math.min(100,+v.level||0)),note:v.note}})},
  book:{n:["كتاب","Book"],f:()=>[T("title","العنوان","Title",{req:1}),T("author","المؤلف","Author"),{k:"pages",l:["عدد الصفحات","Pages"],t:"number",min:1,w:"half"},{k:"read",l:["المقروء","Pages read"],t:"number",min:0,w:"half",d:0}],
   load:r=>({title:r.title,...r.data}),save:(v,o)=>({title:v.title,data:{...(o?.data||{}),author:v.author,pages:+v.pages||0,read:Math.min(+v.read||0,+v.pages||0)}})},
+ event:{n:["موعد","Event"],f:()=>[T("title","العنوان","Title",{req:1}),{k:"date",l:["التاريخ","Date"],t:"date",req:1},{k:"st",l:["من","From"],t:"time",w:"half"},{k:"en",l:["إلى","To"],t:"time",w:"half"},T("note","ملاحظة","Note")],
+  load:r=>({title:r.title,...r.data}),save:(v,o)=>({title:v.title,data:{...(o?.data||{}),date:v.date,st:v.st,en:v.en,note:v.note}})},
  study:{n:["حصة مذاكرة","Study slot"],f:()=>[T("title","الموضوع","Subject",{req:1}),S("day","اليوم","Day",dow.map(d=>[d[0],d[1],d[2]]),{w:"half"}),{k:"time",l:["الساعة","Time"],t:"time",w:"half"},T("note","ملاحظة","Note")],
   load:r=>({title:r.title,...r.data}),save:(v,o)=>({title:v.title,data:{...(o?.data||{}),day:v.day,time:v.time,note:v.note}})},
  note:{n:["ملاحظة","Note"],f:()=>[T("title","العنوان","Title",{req:1}),S("type","النوع","Type",[["note","ملاحظة","Note"],["idea","فكرة","Idea"],["research","بحث","Research"],["ref","مرجع","Reference"]],{w:"half"}),T("tag","وسم","Tag",{w:"half"}),{k:"url",l:["رابط (اختياري)","Link (optional)"],t:"url",ph:"https://"},{k:"body",l:["المحتوى","Content"],t:"textarea",rows:6}],

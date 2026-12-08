@@ -3,7 +3,7 @@ import {$,$$,esc,ic,LOGO,toast,closeModal,openModal,confirmBox,formModal} from '
 import {state,sb,K,byId,add,upd,del,patch,load,login,logout,getSession,onChange,bindToast,ld,courses,setting,openTasks,dueDate} from './data.js';
 import {openEntity,FORMS} from './forms.js';
 import {F,fs} from './pages/shared.js';
-import home from './pages/home.js';import life from './pages/life.js';import workspace from './pages/workspace.js';import learning,{ui as LUI} from './pages/learning.js';
+import home from './pages/home.js';import life from './pages/life.js';import workspace from './pages/workspace.js';import learning,{ui as LUI,cal as CAL} from './pages/learning.js';
 import knowledge from './pages/knowledge.js';import ai from './pages/ai.js';import analytics,{rep} from './pages/analytics.js';import settings from './pages/settings.js';
 import {LEARN} from './content.js';
 const PAGES=[home,life,workspace,learning,knowledge,ai,analytics,settings];
@@ -75,7 +75,7 @@ const ACT={
  bstep:({id,v})=>stepNum(id,"read",+v,0,x=>+x.data.pages||0),
  ltog:({v})=>toggleSetting("learn:"+v),
  lsdone:({v})=>toggleSetting("lesson:"+LUI.course+":"+v),
- lopen:({v})=>{LUI.les=+v;render();scrollTo(0,0)}, copen:({v})=>{LUI.course=v;LUI.les=0;render();scrollTo(0,0)}, cback:()=>{LUI.course=null;render()},
+ calsel:({v})=>{CAL.sel=v;render()}, calnav:({v})=>{CAL.m=new Date(CAL.m.getFullYear(),CAL.m.getMonth()+(+v),1);render()}, lopen:({v})=>{LUI.les=+v;render();scrollTo(0,0)}, copen:({v})=>{LUI.course=v;LUI.les=0;render();scrollTo(0,0)}, cback:()=>{LUI.course=null;render()},
  aadd:async({v})=>{const el=$("#ar_"+v),t=(el?.value||"").trim();if(!t)return toast(L("اكتب الطلب أول","Write the request first"));const r=await add("setting","agentreq:"+v,{agent:v,text:t,status:"new",result:""});if(r){toast(L("اتسجل الطلب ✓","Request logged ✓"))}},
  del:async({id})=>{if(await confirmBox(L("متأكد تمسح؟","Delete this?")))await del(id)},
  pcopy:async({id})=>{try{await navigator.clipboard.writeText(byId(id).data.text);toast(L("اتنسخ ✓","Copied ✓"))}catch(e){toast(L("النسخ ما اشتغل في المتصفح دا","Copy not supported here"))}},
