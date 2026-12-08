@@ -1,0 +1,5 @@
+:root{--navy:#07152F;--deep:#003B80;--blue:#0878F9;--cyan:#20D5E8;--orange:#FF7900;--white:#fff;
+--r:18px;--r-sm:12px;--gap:14px;--ease:cubic-bezier(.2,.8,.2,1);
+--f-ar:"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,sans-serif;--f-en:"Space Grotesk","IBM Plex Sans Arabic",system-ui,sans-serif;--f-num:"Inter",system-ui,sans-serif}
+[data-theme=dark]{color-scheme:dark;--bg:#07152F;--bg2:#0B1F44;--txt:#EAF1FF;--mu:#9DB0D3;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--bd:rgba(255,255,255,.11);--inp:rgba(255,255,255,.07);--sh:0 10px 40px rgba(0,0,0,.35);--logo:#fff;--chip:rgba(8,120,249,.2)}
+[data-theme=light]{color-scheme:light;--bg:#F3F7FF;--bg2:#E6EEFC;--txt:#07152F;--mu:#5A6C8F;--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.95);--bd:rgba(7,21,47,.09);--inp:rgba(7,21,47,.04);--sh:0 8px 30px rgba(7,21,47,.09);--logo:#07152F;--chip:rgba(8,120,249,.12)}
