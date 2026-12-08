@@ -1,0 +1,22 @@
+import {L,V} from '../i18n.js';
+import {esc,ic,pbar,empty,bars,ring} from '../ui.js';
+import {K,tasks,lastDays,pointsOn,doneOnDay,goalPct,courses,learnDone,pct,projectTasks,ld,addD,levelInfo} from '../data.js';
+import {LEARN} from '../content.js';
+import {sect} from './shared.js';
+const rep=n=>{const ds=new Set(lastDays(n));const inR=r=>ds.has(String(r.day||"").slice(0,10));return{tc:K("task").filter(inR).length,td:tasks().filter(t=>t.data?.done&&t.data.done_at&&ds.has(ld(new Date(t.data.done_at)))).length,hp:[...ds].reduce((s,d)=>s+pointsOn(d),0),nn:K("note").filter(inR).length,inc:K("income").filter(inR).reduce((s,r)=>s+(+r.data?.amount||0),0),cl:K("client").filter(inR).length}};
+export default {id:"analytics",ic:"stats",name:["التحليلات","Analytics"],
+ tabs:[["productivity","الإنتاجية","Productivity"],["goals","الأهداف","Goals"],["learning","التعلم","Learning"],["projects","المشاريع","Projects"],["reports","التقارير","Reports"]],
+ view(tab){
+  if(tab==="productivity"){const d14=lastDays(14),t=tasks(),dn=t.filter(x=>x.data?.done).length;
+   return `<div class="g3"><div class="card stat">${ring(pct(dn,t.length),84)}<span>${L("نسبة إنجاز المهام","Task completion")}</span><small class="num">${dn}/${t.length}</small></div><div class="card stat"><span class="si">${ic("bolt")}</span><b class="num">${levelInfo().total}</b><span>${L("مجموع النقاط","Total points")}</span></div><div class="card stat"><span class="si">${ic("check")}</span><b class="num">${d14.reduce((s,d)=>s+doneOnDay(d),0)}</b><span>${L("مهام منجزة آخر 14 يوم","Done in 14 days")}</span></div></div>
+   ${sect(L("المهام المنجزة يومياً","Tasks done per day"),`<div class="card">${bars(d14.map(d=>({k:d.slice(8),v:doneOnDay(d)})))}<small class="mu">${L("بتعد من المهام اللي اتعلّمت منتهية من SAS (بتاريخ الإنجاز).","Counts tasks completed from SAS (by completion date).")}</small></div>`)}
+   ${sect(L("نقاط العادات","Habit points"),`<div class="card">${bars(d14.map(d=>({k:d.slice(8),v:pointsOn(d)})),{color:"var(--orange)"})}</div>`)}`}
+  if(tab==="goals"){const g=K("goal");return g.length?`<div class="card list">${g.map(x=>`<div class="row col"><div class="rowh"><b>${esc(x.title)}</b><span class="num">${goalPct(x)}%</span></div>${pbar(goalPct(x),goalPct(x)>=100?"ok":"")}</div>`).join("")}</div>`:`<div class="card">${empty("goal",L("ما في أهداف للتحليل","No goals to analyze"))}</div>`}
+  if(tab==="learning"){const cs=courses(),ts=LEARN.map(([id,n,,ls])=>[n,ls.filter((_,i)=>learnDone(id+":"+i)).length,ls.length]);
+   return `${sect(L("الكورسات","Courses"),cs.length?`<div class="card list">${cs.map(c=>{const p=pct(+c.data.done,+c.data.tot);return `<div class="row col"><div class="rowh"><b>${esc(c.title.replace("fcourse:",""))}</b><span class="num">${p}%</span></div>${pbar(p)}</div>`}).join("")}</div>`:`<div class="card">${empty("learn",L("ما في كورسات","No courses"))}</div>`)}${sect(L("المسارات","Paths"),`<div class="card list">${ts.map(t=>`<div class="row col"><div class="rowh"><b>${esc(t[0])}</b><span class="num">${t[1]}/${t[2]}</span></div>${pbar(pct(t[1],t[2]))}</div>`).join("")}</div>`)}`}
+  if(tab==="projects"){const ps=K("project");return ps.length?`<div class="card list">${ps.map(p=>{const ts=projectTasks(p.id),d=ts.filter(t=>t.data?.done).length;return `<div class="row col"><div class="rowh"><b>${esc(p.title)}</b><span class="tag">${esc(V(p.data?.status||""))}</span></div><div class="rowh mu"><span class="num">${d}/${ts.length} ${L("مهام","tasks")}</span><span class="num">${pct(d,ts.length)}%</span></div>${pbar(pct(d,ts.length))}</div>`}).join("")}</div>`:`<div class="card">${empty("folder",L("ما في مشاريع","No projects"))}</div>`}
+  if(tab==="reports"){const w=rep(7),m=rep(30),r=(l,a,b)=>`<tr><td>${l}</td><td class="num">${a}</td><td class="num">${b}</td></tr>`;
+   return `<div class="card"><table class="tbl"><thead><tr><th></th><th>${L("آخر 7 أيام","Last 7 days")}</th><th>${L("آخر 30 يوم","Last 30 days")}</th></tr></thead><tbody>${r(L("مهام أضفتها","Tasks created"),w.tc,m.tc)}${r(L("مهام أنجزتها","Tasks completed"),w.td,m.td)}${r(L("نقاط العادات","Habit points"),w.hp,m.hp)}${r(L("ملاحظات جديدة","New notes"),w.nn,m.nn)}${r(L("عملاء جدد","New clients"),w.cl,m.cl)}${r(L("دخل مسجل","Income recorded"),w.inc,m.inc)}</tbody></table></div><div class="tb"><button class="btn pri" data-a="export" data-v="report">${ic("dl",16)} ${L("تصدير التقرير CSV","Export report CSV")}</button></div>`}
+ }
+};
+export {rep};

@@ -1,0 +1,34 @@
+import {L,V} from '../i18n.js';
+import {esc,ic,pbar,empty,bars,fmtDate,ring} from '../ui.js';
+import {K,openTasks,dueDate,ld,addD,lastDays,levelInfo,pointsOn,streak,goalPct,courses,setting,state,pct,learnDone} from '../data.js';
+import {GOAL} from '../config.js';
+import {DOW} from '../forms.js';
+import {toolbar,fs,match,goalCard,rowBtns,taskRow,sect,habitChips} from './shared.js';
+const dn=["sun","mon","tue","wed","thu","fri","sat"];
+export default {id:"life",ic:"life",name:["حياتي","My Life"],
+ tabs:[["goals","الأهداف","Goals"],["habits","العادات","Habits"],["routines","الروتين","Routines"],["plan","التخطيط","Planning"],["wins","الإنجازات","Achievements"]],
+ view(tab){
+  if(tab==="goals"){const s=fs("goals"),all=K("goal").filter(g=>match(s.q,g.title,g.data?.note)&&(s.f==="all"||(s.f==="done")===(goalPct(g)>=100)));
+   const act=K("goal").filter(g=>goalPct(g)<100),avg=act.length?Math.round(act.reduce((a,g)=>a+goalPct(g),0)/act.length):0,sum=K("goal").length?`<div class="card gsum">${ring(avg,118,avg+"%")}<div class="grow"><b>${L("أهداف الحياة","Life Goals")}</b><span class="mu">${act.length?(avg>=50?L("ماشي صاح","On Track"):L("محتاج دفعة","Needs focus")):L("كلها خلصت","All done")}</span><small class="mu">${L(act.length+" هدف جاري","" +act.length+" in progress")}</small></div></div>`:"";
+   return sum+toolbar("goals",{add:"goal",addLabel:L("هدف جديد","New goal"),filters:[["all","الكل","All"],["open","جارية","In progress"],["done","منتهية","Done"]]})+(all.length?`<div class="g3">${all.map(goalCard).join("")}</div>`:`<div class="card">${empty("goal",L("ما في أهداف","No goals yet"),L("حدد هدف بمستهدف رقمي وتابع تقدمك","Set a goal with a numeric target and track progress"))}</div>`)}
+  if(tab==="habits"){const lv=levelInfo(),days=lastDays(14),today=ld();
+   return `<div class="g3"><div class="card stat"><span class="si">${ic("bolt")}</span><b class="num">${lv.level}</b><span>${L("المستوى","Level")}</span>${pbar(lv.xp)}<small class="num">${lv.xp}/100 · ${lv.total} ${L("نقطة","pts")}</small></div><div class="card stat"><span class="si">${ic("flame")}</span><b class="num">${streak()}</b><span>${L("يوم متتالي","Day streak")}</span></div><div class="card stat"><span class="si">${ic("check")}</span><b class="num">${pointsOn(today)}/${GOAL}</b><span>${L("نقاط اليوم","Today")}</span>${pbar(pct(pointsOn(today),GOAL))}</div></div>
+   ${sect(L("سجل عادات اليوم","Log today"),`<div class="card">${habitChips()}<div style="margin-top:12px"><button class="btn ghost" data-a="add" data-v="habitdef">${ic("plus",16)} ${L("عادة جديدة","New habit")}</button></div></div>`)}
+   ${sect(L("آخر 14 يوم","Last 14 days"),`<div class="card">${bars(days.map(d=>({k:d.slice(8),v:pointsOn(d)})),{color:"var(--orange)"})}</div>`)}
+   ${setting("habitdef:").length?sect(L("عاداتي المضافة","My added habits"),`<div class="card list">${setting("habitdef:").map(r=>`<div class="row"><div class="grow"><b>${esc(r.title.replace("habitdef:",""))}</b><small><span class="tag">+${+r.data.pts||0}</span></small></div>${rowBtns("habitdef",r.id)}</div>`).join("")}</div>`):""}`}
+  if(tab==="routines"){const s=fs("routines"),today=ld(),wd=new Date().getDay(),ok=r=>r.data.freq==="weekend"?(wd===5||wd===6):r.data.freq==="weekdays"?(wd!==5&&wd!==6):true;
+   const list=K("routine").filter(r=>match(s.q,r.title)).sort((a,b)=>(a.data.time||"99").localeCompare(b.data.time||"99"));
+   return toolbar("routines",{add:"routine",addLabel:L("روتين جديد","New routine")})+(list.length?`<div class="card list">${list.map(r=>{const log=r.data.log||[],d=log.includes(today),sk=(()=>{let n=0,x=new Date();if(!log.includes(ld(x)))x=addD(x,-1);while(log.includes(ld(x))){n++;x=addD(x,-1)}return n})();return `<div class="row ${d?"done":""}"><button class="ck ${d?"on":""}" data-a="rdone" data-id="${r.id}">${d?ic("check",14):""}</button><div class="grow"><b>${esc(r.title)}</b><small>${r.data.time?`<span class="tag num">${esc(r.data.time)}</span>`:""}<span class="tag">${r.data.freq==="weekend"?L("نهاية الأسبوع","Weekend"):r.data.freq==="weekdays"?L("أيام العمل","Weekdays"):L("يومي","Daily")}</span>${ok(r)?"":`<span class="tag">${L("مو اليوم","Not today")}</span>`}${sk?`<span class="tag blue">${ic("flame",12)} ${sk}</span>`:""}</small></div>${rowBtns("routine",r.id)}</div>`}).join("")}</div>`:`<div class="card">${empty("life",L("ما في روتين","No routines"),L("ضيف روتين الصباح أو المذاكرة","Add a morning or study routine"))}</div>`)}
+  if(tab==="plan"){const open=openTasks(),days=[...Array(7)].map((_,i)=>ld(addD(new Date(),i)));const late=open.filter(t=>dueDate(t)&&dueDate(t)<days[0]);
+   return `<div class="tb"><span class="grow"></span><button class="btn pri" data-a="add" data-v="task">${ic("plus",16)} ${L("مهمة بموعد","Task with date")}</button></div>
+   ${late.length?sect(L("متأخر","Overdue"),`<div class="card list">${late.map(t=>taskRow(t)).join("")}</div>`):""}
+   <div class="g3">${days.map((d,i)=>{const ts=open.filter(t=>dueDate(t)===d),ms=K("meeting").filter(m=>!m.data.done&&String(m.data.when||"").slice(0,10)===d),rs=K("routine").length;
+    return `<div class="card day"><div class="rowh"><b>${i===0?L("اليوم","Today"):i===1?L("بكرة","Tomorrow"):fmtDate(d)}</b><small class="mu num">${d.slice(5)}</small></div>${ms.map(m=>`<div class="mini"><span class="tag orange">${ic("cal",12)} ${esc(String(m.data.when).slice(11,16))}</span> ${esc(m.title)}</div>`).join("")}${ts.map(t=>taskRow(t,{showProj:false})).join("")||(ms.length?"":`<div class="mu sm">${L("فاضي","Free")}</div>`)}</div>`}).join("")}</div>`}
+  if(tab==="wins"){const lv=levelInfo(),gd=K("goal").filter(g=>goalPct(g)>=100),td=K("task").filter(t=>t.data?.done).length,cs=courses().filter(c=>+c.data.done>=+c.data.tot&&+c.data.tot>0),bk=K("book").filter(b=>+b.data.pages&&+b.data.read>=+b.data.pages),pj=K("project").filter(p=>p.data?.status==="خلص");
+   const B=(ico,v,l,on)=>`<div class="card badge ${on?"on":""}"><span class="si">${ic(ico,22)}</span><b class="num">${v}</b><span>${l}</span></div>`;
+   return `<div class="g4">${B("bolt",lv.level,L("المستوى الحالي","Current level"),lv.level>1)}${B("flame",streak(),L("أيام متتالية","Day streak"),streak()>=3)}${B("check",td,L("مهمة منجزة","Tasks done"),td>0)}${B("goal",gd.length,L("هدف مكتمل","Goals reached"),gd.length>0)}${B("learn",cs.length,L("كورس منتهي","Courses done"),cs.length>0)}${B("book",bk.length,L("كتاب مقروء","Books read"),bk.length>0)}${B("folder",pj.length,L("مشروع منتهي","Projects done"),pj.length>0)}</div>
+   <p class="mu sm" style="margin-top:12px">${L("كل الأرقام محسوبة من بياناتك الحقيقية فقط.","All numbers are computed from your real data only.")}</p>
+   ${gd.length?sect(L("أهداف حققتها","Goals you reached"),`<div class="card list">${gd.map(g=>`<div class="row"><div class="grow"><b>${esc(g.title)}</b></div><span class="tag ok">${ic("trophy",12)} 100%</span></div>`).join("")}</div>`):""}`}
+ },
+ act:{}
+};

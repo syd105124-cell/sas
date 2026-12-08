@@ -1,0 +1,12 @@
+import {L,getLang} from '../i18n.js';
+import {esc,ic} from '../ui.js';
+import {K,state} from '../data.js';
+import {VERSION} from '../config.js';
+export default {id:"settings",ic:"gear",name:["الإعدادات","Settings"],tabs:[],
+ view(){const name=(K("setting").find(r=>r.title==="profile:name")?.data?.name)||"";const dark=document.documentElement.dataset.theme!=="light";
+  const row=(t,sub,ctl)=>`<div class="row"><div class="grow"><b>${t}</b>${sub?`<small class="mu">${sub}</small>`:""}</div>${ctl}</div>`;
+  return `<div class="g2"><div class="card list"><h3>${L("الحساب","Account")}</h3>${row(esc(state.user?.email||""),L("مسجل الدخول","Signed in"),`<button class="btn ghost sm" data-a="logout">${ic("out",14)} ${L("خروج","Sign out")}</button>`)}${row(L("الاسم المعروض","Display name"),esc(name||"-"),`<button class="btn ghost sm" data-a="setname">${L("تغيير","Change")}</button>`)}</div>
+  <div class="card list"><h3>${L("المظهر","Appearance")}</h3>${row(L("الثيم","Theme"),dark?L("داكن","Dark"):L("فاتح","Light"),`<button class="btn ghost sm" data-a="theme">${ic(dark?"sun":"moon",14)} ${dark?L("فاتح","Light"):L("داكن","Dark")}</button>`)}${row(L("اللغة والاتجاه","Language & direction"),getLang()==="ar"?"العربية · RTL":"English · LTR",`<button class="btn ghost sm" data-a="lang">${getLang()==="ar"?"English":"العربية"}</button>`)}</div>
+  <div class="card list"><h3>${L("البيانات والخصوصية","Data & privacy")}</h3>${row(L("تصدير كل بياناتك","Export all your data"),L("ملف CSV لكل نوع","One CSV per type"),`<button class="btn ghost sm" data-a="export" data-v="all">${ic("dl",14)} CSV</button>`)}<p class="mu sm">${L("بياناتك في حسابك على Supabase ومحمية بتسجيل دخولك. ما في أي مفاتيح سرية في الواجهة. ما بنعرض معلوماتك لأي زول.","Your data lives in your Supabase account, protected by your sign-in. No secret keys are in the frontend. Nothing is shown publicly.")}</p></div>
+  <div class="card list"><h3>${L("التطبيق","App")}</h3>${row(L("تثبيت التطبيق","Install app"),L("على الموبايل أو الكمبيوتر","On phone or desktop"),`<button class="btn ghost sm" data-a="install">${ic("dl",14)} ${L("تثبيت","Install")}</button>`)}${row(L("تحديث التطبيق","Refresh app"),L("يمسح الكاش فقط، بياناتك ما بتتأثر","Clears cache only, your data is untouched"),`<button class="btn ghost sm" data-a="hardref">${L("تحديث","Refresh")}</button>`)}${row(L("النسخة القديمة","Previous app"),"SUDANEX OS",`<a class="btn ghost sm" href="../os.html">${L("فتح","Open")}</a>`)}<small class="mu num">${VERSION}</small></div></div>`}
+};
