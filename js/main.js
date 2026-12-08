@@ -92,7 +92,7 @@ let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();
 document.addEventListener("click",async e=>{const el=e.target.closest("[data-a]");if(!el)return;const f=ACT[el.dataset.a];if(!f)return;e.preventDefault();try{await f({el,id:el.dataset.id,v:el.dataset.v,ev:e})}catch(err){console.error(err);toast(err.message||String(err))}});
 document.addEventListener("input",e=>{const k=e.target.dataset?.q;if(k&&e.target.id==="q_"+k){fs(k).q=e.target.value;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#gs")?.focus()}});
-addEventListener("offline",()=>$("#offb").classList.add("on"));addEventListener("online",()=>$("#offb").classList.remove("on"));
+addEventListener("offline",()=>$("#offb").classList.add("on"));addEventListener("online",()=>$("#offb").classList.remove("on"));if(!navigator.onLine)$("#offb")?.classList.add("on");
 // ---------- boot ----------
 const guestView=()=>sessionStorage.getItem("sas:w")?loginView():welcomeView();
 const GO=()=>{sessionStorage.setItem("sas:w","1");loginView()};
